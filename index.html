@@ -171,6 +171,7 @@
 
   /* ---- waitlist ---- */
   .wl { display: grid; gap: 10px; margin-top: 20px; }
+  .wl[hidden] { display: none; }
   .wl input:not(.wl-hp) { font-family: var(--sans); font-size: 15px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); color: var(--ink); width: 100%; }
   .wl input:focus { outline: 2px solid var(--red); outline-offset: -1px; }
   .wl .wl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
