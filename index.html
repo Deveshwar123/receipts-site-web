@@ -1,0 +1,239 @@
+<title>Receipts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: a single centered column on receipt-paper; the hero is a torn receipt card. */
+  :root {
+    --paper: #efece6;
+    --card: #fffefb;
+    --ink: #1d1b18;
+    --muted: #6d675f;
+    --line: #e4dfd6;
+    --line-strong: #c9c2b6;
+    --red: #c8372d;
+    --red-soft: #fbe7e4;
+    --ok: #1f8a4c;
+    --ok-soft: #e4f4ea;
+    --amber: #b47300;
+    --amber-soft: #fcf0d8;
+    --sans: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    --mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #121212; --card: #1b1a18; --ink: #ece8e1; --muted: #a39d94;
+      --line: #2f2d2a; --line-strong: #4a4640;
+      --red: #ef6d62; --red-soft: #331b18; --ok: #4cc27f; --ok-soft: #16281d;
+      --amber: #e6aa3c; --amber-soft: #2c2412; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #121212; --card: #1b1a18; --ink: #ece8e1; --muted: #a39d94;
+    --line: #2f2d2a; --line-strong: #4a4640;
+    --red: #ef6d62; --red-soft: #331b18; --ok: #4cc27f; --ok-soft: #16281d;
+    --amber: #e6aa3c; --amber-soft: #2c2412; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+    padding-block: 0;
+  }
+  h1, h2, h3 { text-wrap: balance; margin: 0; }
+  p { margin: 0; }
+  a { color: inherit; }
+
+  /* ---- top bar ---- */
+  .top {
+    display: flex; align-items: center; gap: 10px;
+    padding-block: 22px;
+  }
+  .top img { width: 28px; height: 28px; border-radius: 7px; display: block; }
+  .top .name { font-family: var(--mono); font-weight: 700; font-size: 15px; letter-spacing: .02em; }
+  .top .tag {
+    margin-left: auto; font-family: var(--mono); font-size: 11px; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--muted);
+    border: 1px solid var(--line-strong); border-radius: 999px; padding: 4px 10px;
+  }
+
+  /* ---- hero ---- */
+  .hero { padding-block: 18px 40px; text-align: center; }
+  .hero h1 {
+    font-family: var(--mono); font-weight: 700;
+    font-size: clamp(34px, 9vw, 56px); letter-spacing: -.01em; line-height: 1.02;
+  }
+  .hero .thesis {
+    margin: 22px auto 0; max-width: 30ch;
+    font-size: clamp(17px, 4.3vw, 20px); color: var(--muted);
+  }
+  .hero .thesis b { color: var(--ink); font-weight: 600; }
+
+  /* ---- torn receipt card ---- */
+  .receipt {
+    position: relative; margin: 34px auto 0; max-width: 360px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-bottom: none;
+    padding: 24px 26px 30px;
+    text-align: left;
+    box-shadow: 0 1px 1px rgba(40,30,10,.05), 0 18px 40px rgba(40,30,10,.12);
+    --tooth: 11px;
+    -webkit-mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 0 100% / var(--tooth) var(--tooth) repeat-x,
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat;
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 0 100% / var(--tooth) var(--tooth) repeat-x,
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat;
+  }
+  .receipt .r-head {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); display: flex; justify-content: space-between;
+    padding-bottom: 12px; border-bottom: 1px dashed var(--line-strong);
+  }
+  .receipt .r-claim { font-size: 15px; margin-top: 16px; }
+  .receipt ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 9px; }
+  .receipt li { display: flex; gap: 9px; align-items: baseline; font-size: 13.5px; }
+  .receipt li .k {
+    font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 6px; border-radius: 4px; white-space: nowrap; flex: none;
+  }
+  .k.ok { background: var(--ok-soft); color: var(--ok); }
+  .k.no { background: var(--red-soft); color: var(--red); }
+  .receipt .r-verdict {
+    margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--line-strong);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .receipt .r-verdict .lab { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .receipt .r-verdict .val { font-family: var(--mono); font-weight: 700; font-size: 17px; color: var(--red); }
+
+  /* ---- verdict legend ---- */
+  .verdicts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding-block: 8px 44px; }
+  .vcard { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 16px 15px; }
+  .vcard .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .vcard .vt { font-family: var(--mono); font-weight: 700; font-size: 13px; margin-top: 10px; }
+  .vcard .vd { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+  .vcard.larp .vt { color: var(--red); } .vcard.larp .dot { background: var(--red); }
+  .vcard.not .vt { color: var(--ok); } .vcard.not .dot { background: var(--ok); }
+  .vcard.cant .vt { color: var(--amber); } .vcard.cant .dot { background: var(--amber); }
+
+  /* ---- section ---- */
+  section { padding-block: 10px 44px; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+  h2 { font-family: var(--mono); font-size: clamp(22px, 5.5vw, 28px); margin-top: 10px; }
+  .lead { color: var(--muted); margin-top: 12px; font-size: 16px; max-width: 58ch; }
+
+  .steps { display: grid; gap: 1px; margin-top: 24px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .step { background: var(--card); padding: 18px 18px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+  .step .n { font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--card); background: var(--ink); width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; }
+  .step h3 { font-size: 15.5px; }
+  .step p { color: var(--muted); font-size: 13.5px; margin-top: 3px; }
+
+  .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 22px; }
+  .fact { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 16px; }
+  .fact .ft { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .03em; }
+  .fact .fd { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+  /* ---- install ---- */
+  .install { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 30px 26px; text-align: center; }
+  .install h2 { margin: 0; }
+  .install p { color: var(--muted); margin-top: 12px; }
+  .cta { margin-top: 22px; display: inline-flex; align-items: center; gap: 9px;
+    font-family: var(--mono); font-weight: 700; font-size: 14px;
+    background: var(--ink); color: var(--card); border: none; border-radius: 10px;
+    padding: 13px 22px; cursor: default; }
+  .cta .s { font-size: 11px; font-weight: 400; letter-spacing: .06em; opacity: .7; text-transform: uppercase; }
+  .keyline { margin-top: 16px; font-size: 13px; color: var(--muted); }
+
+  /* ---- footer ---- */
+  footer { border-top: 1px dashed var(--line-strong); padding-block: 26px 40px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; color: var(--muted); font-size: 13px; }
+  footer .mono { font-family: var(--mono); letter-spacing: .02em; }
+  footer .mail { margin-left: auto; user-select: all; color: var(--ink); }
+
+  @media (max-width: 460px) {
+    .verdicts { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr; }
+    .top .tag { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .receipt { animation: drop .5s cubic-bezier(.2,.7,.3,1) both; }
+    @keyframes drop { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+  }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAACVUlEQVR4nO3UO07EQBBF0VkGEmIJxOw/Y0kIAhAZwny6bbdff46lG1pTrjqa263h83B/967jtbzRqU96UauUvvPmSS9k1dJ3d/hOcnhdAyH9gQpCSH+UggjSH6MggvRHKIggPbyCCNJDK4ggPazCCNKDKgggPaTCCNIDKgggPZzCCNKDKQggPYzCCNKDCAABoAiA9BDfe3t9mbr0fjcI0gMAAAAAAAAAAAAAAABA/EAAAAAAAAAAAAAAAAAAAAAAdAcgPeMRqOm5AQAAAAAAAAAAAAAAAAAAOhgCAAAAAODYYkcpvV8AAAAAAAAAAAAAAAAAAIAOhgAAgCoA6RmPQE3PDQAAAAAAAAAAAAAAAAAA0MEQAAAAAADHFjtK6f0CAAAAAAAAAAAAAAAAAAB0MAQAAFQBeH56PC0AOhgCAAAAAAAAAAAAAAAAAAAAAAAAAGDG0vsFAAAAAAAAAAAAAAAAAADoYAgAAAAAAAAAAACA9IEAAAAAAAAAAAAAAOgIwF4gvb2X3u+QAEqRjPBeer/DAShFUrroVu+Vzpre71AAaqCc8d4Vv5ne7zAAarHULPnq92q/C4CKRe39i029l97vEABao0m+l95v9wAEgADQZQA+n/QQCh4fgHUDYPEAWLzb1yc9jILHB2C9NgAgWKcfjw/AOv0KAIL5+/P4AMzfvwAgmLei4wMwb8UAIJivquNDMFe7jg/BHB06PgRjd8rxIRizU48PwVg1OT4I/df88CD02eWHB6GP0nffPOmFrFL6zsVPelGz1PJGH6rMObTsYZupAAAAAElFTkSuQmCC" alt="Receipts logo">
+    <span class="name">Receipts</span>
+    <span class="tag">Chrome extension</span>
+  </div>
+
+  <header class="hero">
+    <h1>Receipts</h1>
+    <p class="thesis">A post tells you what someone wants you to believe. A <b>receipt</b> shows you what's true.</p>
+
+    <div class="receipt" aria-hidden="true">
+      <div class="r-head"><span>Post check</span><span>#0001</span></div>
+      <p class="r-claim">"Built and shipped an AI startup to 50k users in 3 months, solo."</p>
+      <ul>
+        <li><span class="k no">NO REPO</span><span>No public code or product found under that name.</span></li>
+        <li><span class="k no">NO PRESS</span><span>No outside coverage of the 50k figure.</span></li>
+        <li><span class="k ok">OK</span><span>LinkedIn role dates line up.</span></li>
+      </ul>
+      <div class="r-verdict"><span class="lab">Verdict</span><span class="val">Probably LARP</span></div>
+    </div>
+  </header>
+
+  <div class="verdicts">
+    <div class="vcard larp"><span class="dot"></span><div class="vt">Probably LARP</div><div class="vd">Claims the evidence contradicts or can't back up.</div></div>
+    <div class="vcard not"><span class="dot"></span><div class="vt">Not LARP</div><div class="vd">Claims public evidence actually supports.</div></div>
+    <div class="vcard cant"><span class="dot"></span><div class="vt">Can't tell</div><div class="vd">Not enough evidence to call it either way.</div></div>
+  </div>
+
+  <section>
+    <p class="eyebrow">What it does</p>
+    <h2>Check the claim, not the confidence</h2>
+    <p class="lead">Receipts adds a check badge to LinkedIn posts and a check button on profiles. It reads the claims, searches public sources for evidence, and shows you the sources and the exact quotes behind every result — claim by claim, in the Chrome side panel.</p>
+
+    <div class="facts">
+      <div class="fact"><div class="ft">Posts</div><div class="fd">One verdict per post, plus the evidence for each claim and a build prompt when a project is described.</div></div>
+      <div class="fact"><div class="ft">Profiles</div><div class="fd">Looks for public proof of work, education, credentials and projects — and flags what it can't verify.</div></div>
+      <div class="fact"><div class="ft">Real sources</div><div class="fd">GitHub, Devpost, Wikipedia, news, YouTube and more — every result links out with a supporting quote.</div></div>
+      <div class="fact"><div class="ft">Nothing hidden</div><div class="fd">Results show when evidence is missing, conflicting, or just not enough to confirm a claim.</div></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">How it works</p>
+    <h2>Three steps</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><h3>Add your own Gemini key</h3><p>Paste a free Google Gemini API key in settings. It stays on your device and goes only to Google.</p></div></div>
+      <div class="step"><span class="n">2</span><div><h3>Browse LinkedIn</h3><p>A check badge appears on posts. Click it, or open any profile and hit Check.</p></div></div>
+      <div class="step"><span class="n">3</span><div><h3>Read the receipt</h3><p>The side panel shows the verdict, each claim, its sources and the quotes that back or break it.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="install">
+      <h2>Get Receipts</h2>
+      <p>Submitted to the Chrome Web Store — in review now.</p>
+      <div class="cta">Coming to the Chrome Web Store <span class="s">In review</span></div>
+      <p class="keyline">Runs on your own free Gemini key. Your checks and history stay in your browser.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span class="mono">Receipts</span>
+    <span>An independent extension. Not affiliated with LinkedIn or Google.</span>
+    <a class="mail" href="mailto:deveshwar.vankeswaram@gmail.com">deveshwar.vankeswaram@gmail.com</a>
+  </footer>
+</div>
