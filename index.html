@@ -150,7 +150,8 @@
   .cta { margin-top: 22px; display: inline-flex; align-items: center; gap: 9px;
     font-family: var(--mono); font-weight: 700; font-size: 14px;
     background: var(--ink); color: var(--card); border: none; border-radius: 10px;
-    padding: 13px 22px; cursor: default; }
+    padding: 13px 22px; cursor: pointer; text-decoration: none; }
+  .cta:hover { background: var(--red); }
   .cta .s { font-size: 11px; font-weight: 400; letter-spacing: .06em; opacity: .7; text-transform: uppercase; }
   .keyline { margin-top: 16px; font-size: 13px; color: var(--muted); }
 
@@ -169,15 +170,6 @@
     @keyframes drop { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
   }
 
-  /* ---- waitlist ---- */
-  .wl { display: grid; gap: 10px; margin-top: 20px; }
-  .wl[hidden] { display: none; }
-  .wl input:not(.wl-hp) { font-family: var(--sans); font-size: 15px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); color: var(--ink); width: 100%; }
-  .wl input:focus { outline: 2px solid var(--red); outline-offset: -1px; }
-  .wl .wl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .wl button { font-family: var(--mono); font-weight: 700; font-size: 14px; background: var(--ink); color: var(--card); border: none; border-radius: 10px; padding: 13px 22px; cursor: pointer; }
-  .wl button:disabled { opacity: .6; cursor: default; }
-  .wl-msg { margin-top: 14px; font-size: 14px; font-weight: 600; }
 </style>
 
 <div class="wrap">
@@ -190,6 +182,7 @@
   <header class="hero">
     <h1>Receipts</h1>
     <p class="thesis">A post tells you what someone wants you to believe. A <b>receipt</b> shows you what's true.</p>
+    <a class="cta" href="https://chromewebstore.google.com/detail/receipts/jlhjlcnjcnnbmdlllhgfnmbbhdogalba" target="_blank" rel="noopener">Add to Chrome <span class="s">Free</span></a>
 
     <div class="receipt" aria-hidden="true">
       <div class="r-head"><span>Post check</span><span>#0001</span></div>
@@ -234,16 +227,10 @@
 
   <section>
     <div class="install">
-      <h2>Get early access</h2>
-      <p>Receipts is in review at the Chrome Web Store. Join the waitlist and we'll email you the install link the day it goes live.</p>
-      <form id="wl" class="wl" novalidate>
-        <input type="text" id="wl-name" name="name" placeholder="Your name" autocomplete="name" aria-label="Your name" required>
-        <input type="email" id="wl-email" name="email" placeholder="you@email.com" autocomplete="email" aria-label="Your email" required>
-        <input class="wl-hp" type="text" id="wl-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button type="submit" id="wl-submit">Join the waitlist</button>
-      </form>
-      <p class="wl-msg" id="wl-msg" hidden></p>
-      <p class="keyline">One email, at launch — nothing else. Runs on your own free Gemini key; your checks and history stay in your browser.</p>
+      <h2>Get Receipts</h2>
+      <p>Receipts is live on the Chrome Web Store. Free to install.</p>
+      <a class="cta" href="https://chromewebstore.google.com/detail/receipts/jlhjlcnjcnnbmdlllhgfnmbbhdogalba" target="_blank" rel="noopener">Add to Chrome <span class="s">Free</span></a>
+      <p class="keyline">Runs on your own free Gemini key. Your checks and history stay in your browser.</p>
     </div>
   </section>
 
@@ -253,30 +240,3 @@
     <a class="mail" href="mailto:deveshwar.vankeswaram@gmail.com">deveshwar.vankeswaram@gmail.com</a>
   </footer>
 </div>
-
-<script>
-(function () {
-  var f = document.getElementById('wl');
-  if (!f) return;
-  var msg = document.getElementById('wl-msg');
-  var btn = document.getElementById('wl-submit');
-  var ENDPOINT = 'https://receipts-stats.receipts-app.workers.dev/waitlist';
-  function show(t, ok) { msg.textContent = t; msg.hidden = false; msg.style.color = ok ? 'var(--ok)' : 'var(--red)'; }
-  f.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = document.getElementById('wl-name').value.trim();
-    var email = document.getElementById('wl-email').value.trim();
-    var website = document.getElementById('wl-website').value;
-    if (!name) { show('Please enter your name.', false); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { show('Please enter a valid email.', false); return; }
-    btn.disabled = true; btn.textContent = 'Joining…';
-    fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, email: email, website: website }) })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-      .then(function (res) {
-        if (res.ok) { f.hidden = true; show("You're on the list. We'll email you the moment Receipts is live.", true); }
-        else { show(res.d && res.d.error ? ('Hmm — ' + res.d.error + '.') : 'Something went wrong. Please try again.', false); btn.disabled = false; btn.textContent = 'Join the waitlist'; }
-      })
-      .catch(function () { show('Network error. Please try again.', false); btn.disabled = false; btn.textContent = 'Join the waitlist'; });
-  });
-})();
-</script>
